@@ -1,0 +1,922 @@
+{
+  "info": {
+    "name": "Zorvyn Finance API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Postman collection for Zorvyn Finance API\n\nIncludes auto refresh-token rotation for protected folders."
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jane Doe\",\n  \"email\": \"jane@example.com\",\n  \"password\": \"Secret123\",\n  \"role\": \"analyst\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  let json;",
+                  "  try {",
+                  "    json = pm.response.json();",
+                  "  } catch (e) {",
+                  "    json = null;",
+                  "  }",
+                  "",
+                  "  const data = json && json.data;",
+                  "  if (!data) {",
+                  "    return;",
+                  "  }",
+                  "",
+                  "  const accessToken = data.accessToken || data.token;",
+                  "  const refreshToken = data.refreshToken;",
+                  "",
+                  "  const decodePayload = (token) => {",
+                  "    try {",
+                  "      return JSON.parse(atob(token.split('.')[1]));",
+                  "    } catch (err) {",
+                  "      return null;",
+                  "    }",
+                  "  };",
+                  "",
+                  "  if (accessToken) {",
+                  "    pm.collectionVariables.set('accessToken', accessToken);",
+                  "    pm.collectionVariables.set('token', accessToken);",
+                  "    const payload = decodePayload(accessToken);",
+                  "    if (payload && payload.exp) {",
+                  "      pm.collectionVariables.set('accessTokenExpiresAt', String(payload.exp * 1000));",
+                  "    }",
+                  "  }",
+                  "",
+                  "  if (refreshToken) {",
+                  "    pm.collectionVariables.set('refreshToken', refreshToken);",
+                  "    const payload = decodePayload(refreshToken);",
+                  "    if (payload && payload.exp) {",
+                  "      pm.collectionVariables.set('refreshTokenExpiresAt', String(payload.exp * 1000));",
+                  "    }",
+                  "  }",
+                  "",
+                  "  pm.collectionVariables.set('tokenIssuedAt', String(Date.now()));",
+                  "",
+                  "  const user = data.user || {};",
+                  "  if (user.id || user._id) {",
+                  "    pm.collectionVariables.set('userId', user.id || user._id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@zorvyn.com\",\n  \"password\": \"Admin@123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  let json;",
+                  "  try {",
+                  "    json = pm.response.json();",
+                  "  } catch (e) {",
+                  "    json = null;",
+                  "  }",
+                  "",
+                  "  const data = json && json.data;",
+                  "  if (!data) {",
+                  "    return;",
+                  "  }",
+                  "",
+                  "  const accessToken = data.accessToken || data.token;",
+                  "  const refreshToken = data.refreshToken;",
+                  "",
+                  "  const decodePayload = (token) => {",
+                  "    try {",
+                  "      return JSON.parse(atob(token.split('.')[1]));",
+                  "    } catch (err) {",
+                  "      return null;",
+                  "    }",
+                  "  };",
+                  "",
+                  "  if (accessToken) {",
+                  "    pm.collectionVariables.set('accessToken', accessToken);",
+                  "    pm.collectionVariables.set('token', accessToken);",
+                  "    const payload = decodePayload(accessToken);",
+                  "    if (payload && payload.exp) {",
+                  "      pm.collectionVariables.set('accessTokenExpiresAt', String(payload.exp * 1000));",
+                  "    }",
+                  "  }",
+                  "",
+                  "  if (refreshToken) {",
+                  "    pm.collectionVariables.set('refreshToken', refreshToken);",
+                  "    const payload = decodePayload(refreshToken);",
+                  "    if (payload && payload.exp) {",
+                  "      pm.collectionVariables.set('refreshTokenExpiresAt', String(payload.exp * 1000));",
+                  "    }",
+                  "  }",
+                  "",
+                  "  pm.collectionVariables.set('tokenIssuedAt', String(Date.now()));",
+                  "",
+                  "  const user = data.user || {};",
+                  "  if (user.id || user._id) {",
+                  "    pm.collectionVariables.set('userId', user.id || user._id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\\n  \"refreshToken\": \"{{refreshToken}}\"\\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/refresh-token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "refresh-token"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  let json;",
+                  "  try {",
+                  "    json = pm.response.json();",
+                  "  } catch (e) {",
+                  "    json = null;",
+                  "  }",
+                  "",
+                  "  const data = json && json.data;",
+                  "  if (!data) {",
+                  "    return;",
+                  "  }",
+                  "",
+                  "  const accessToken = data.accessToken || data.token;",
+                  "  const refreshToken = data.refreshToken;",
+                  "",
+                  "  const decodePayload = (token) => {",
+                  "    try {",
+                  "      return JSON.parse(atob(token.split('.')[1]));",
+                  "    } catch (err) {",
+                  "      return null;",
+                  "    }",
+                  "  };",
+                  "",
+                  "  if (accessToken) {",
+                  "    pm.collectionVariables.set('accessToken', accessToken);",
+                  "    pm.collectionVariables.set('token', accessToken);",
+                  "    const payload = decodePayload(accessToken);",
+                  "    if (payload && payload.exp) {",
+                  "      pm.collectionVariables.set('accessTokenExpiresAt', String(payload.exp * 1000));",
+                  "    }",
+                  "  }",
+                  "",
+                  "  if (refreshToken) {",
+                  "    pm.collectionVariables.set('refreshToken', refreshToken);",
+                  "    const payload = decodePayload(refreshToken);",
+                  "    if (payload && payload.exp) {",
+                  "      pm.collectionVariables.set('refreshTokenExpiresAt', String(payload.exp * 1000));",
+                  "    }",
+                  "  }",
+                  "",
+                  "  pm.collectionVariables.set('tokenIssuedAt', String(Date.now()));",
+                  "",
+                  "  const user = data.user || {};",
+                  "  if (user.id || user._id) {",
+                  "    pm.collectionVariables.set('userId', user.id || user._id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\\n  \"refreshToken\": \"{{refreshToken}}\"\\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.unset('token');",
+                  "  pm.collectionVariables.unset('accessToken');",
+                  "  pm.collectionVariables.unset('refreshToken');",
+                  "  pm.collectionVariables.unset('accessTokenExpiresAt');",
+                  "  pm.collectionVariables.unset('refreshTokenExpiresAt');",
+                  "  pm.collectionVariables.unset('tokenIssuedAt');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/users?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get User",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{userId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Name\",\n  \"role\": \"viewer\",\n  \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{userId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Deactivate User",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{userId}}"
+              ]
+            }
+          }
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const accessToken = pm.collectionVariables.get('accessToken') || pm.collectionVariables.get('token');",
+              "const refreshToken = pm.collectionVariables.get('refreshToken');",
+              "const expiresAt = Number(pm.collectionVariables.get('accessTokenExpiresAt') || 0);",
+              "const skewMs = Number(pm.collectionVariables.get('autoRefreshSkewMs') || 60000);",
+              "",
+              "if (accessToken) {",
+              "  pm.collectionVariables.set('token', accessToken);",
+              "}",
+              "",
+              "const shouldRefresh = Boolean(refreshToken) && (!accessToken || !expiresAt || Date.now() + skewMs >= expiresAt);",
+              "",
+              "if (shouldRefresh) {",
+              "  pm.sendRequest({",
+              "    url: `${pm.collectionVariables.get('baseUrl')}/api/auth/refresh-token`,",
+              "    method: 'POST',",
+              "    header: {",
+              "      'Content-Type': 'application/json',",
+              "      Accept: 'application/json'",
+              "    },",
+              "    body: {",
+              "      mode: 'raw',",
+              "      raw: JSON.stringify({ refreshToken })",
+              "    }",
+              "  }, function (err, res) {",
+              "    if (err || !res || res.code >= 400) {",
+              "      return;",
+              "    }",
+              "",
+              "    let json;",
+              "    try {",
+              "      json = res.json();",
+              "    } catch (e) {",
+              "      return;",
+              "    }",
+              "",
+              "    const data = json && json.data;",
+              "    if (!data) {",
+              "      return;",
+              "    }",
+              "",
+              "    const newAccessToken = data.accessToken || data.token;",
+              "    const newRefreshToken = data.refreshToken;",
+              "",
+              "    const decodePayload = (token) => {",
+              "      try {",
+              "        return JSON.parse(atob(token.split('.')[1]));",
+              "      } catch (decodeErr) {",
+              "        return null;",
+              "      }",
+              "    };",
+              "",
+              "    if (newAccessToken) {",
+              "      pm.collectionVariables.set('accessToken', newAccessToken);",
+              "      pm.collectionVariables.set('token', newAccessToken);",
+              "      const payload = decodePayload(newAccessToken);",
+              "      if (payload && payload.exp) {",
+              "        pm.collectionVariables.set('accessTokenExpiresAt', String(payload.exp * 1000));",
+              "      }",
+              "    }",
+              "",
+              "    if (newRefreshToken) {",
+              "      pm.collectionVariables.set('refreshToken', newRefreshToken);",
+              "      const payload = decodePayload(newRefreshToken);",
+              "      if (payload && payload.exp) {",
+              "        pm.collectionVariables.set('refreshTokenExpiresAt', String(payload.exp * 1000));",
+              "      }",
+              "    }",
+              "",
+              "    pm.collectionVariables.set('tokenIssuedAt', String(Date.now()));",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "Create Transaction",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 2500,\n  \"type\": \"income\",\n  \"category\": \"salary\",\n  \"date\": \"2024-11-01\",\n  \"description\": \"Monthly salary\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transactions"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Transactions",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions?type=expense&category=food&page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transactions"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "expense"
+                },
+                {
+                  "key": "category",
+                  "value": "food"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Transaction",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions/{{transactionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transactions",
+                "{{transactionId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Transaction",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 3000,\n  \"type\": \"income\",\n  \"category\": \"investment\",\n  \"description\": \"Updated entry\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions/{{transactionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transactions",
+                "{{transactionId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Transaction",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions/{{transactionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transactions",
+                "{{transactionId}}"
+              ]
+            }
+          }
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const accessToken = pm.collectionVariables.get('accessToken') || pm.collectionVariables.get('token');",
+              "const refreshToken = pm.collectionVariables.get('refreshToken');",
+              "const expiresAt = Number(pm.collectionVariables.get('accessTokenExpiresAt') || 0);",
+              "const skewMs = Number(pm.collectionVariables.get('autoRefreshSkewMs') || 60000);",
+              "",
+              "if (accessToken) {",
+              "  pm.collectionVariables.set('token', accessToken);",
+              "}",
+              "",
+              "const shouldRefresh = Boolean(refreshToken) && (!accessToken || !expiresAt || Date.now() + skewMs >= expiresAt);",
+              "",
+              "if (shouldRefresh) {",
+              "  pm.sendRequest({",
+              "    url: `${pm.collectionVariables.get('baseUrl')}/api/auth/refresh-token`,",
+              "    method: 'POST',",
+              "    header: {",
+              "      'Content-Type': 'application/json',",
+              "      Accept: 'application/json'",
+              "    },",
+              "    body: {",
+              "      mode: 'raw',",
+              "      raw: JSON.stringify({ refreshToken })",
+              "    }",
+              "  }, function (err, res) {",
+              "    if (err || !res || res.code >= 400) {",
+              "      return;",
+              "    }",
+              "",
+              "    let json;",
+              "    try {",
+              "      json = res.json();",
+              "    } catch (e) {",
+              "      return;",
+              "    }",
+              "",
+              "    const data = json && json.data;",
+              "    if (!data) {",
+              "      return;",
+              "    }",
+              "",
+              "    const newAccessToken = data.accessToken || data.token;",
+              "    const newRefreshToken = data.refreshToken;",
+              "",
+              "    const decodePayload = (token) => {",
+              "      try {",
+              "        return JSON.parse(atob(token.split('.')[1]));",
+              "      } catch (decodeErr) {",
+              "        return null;",
+              "      }",
+              "    };",
+              "",
+              "    if (newAccessToken) {",
+              "      pm.collectionVariables.set('accessToken', newAccessToken);",
+              "      pm.collectionVariables.set('token', newAccessToken);",
+              "      const payload = decodePayload(newAccessToken);",
+              "      if (payload && payload.exp) {",
+              "        pm.collectionVariables.set('accessTokenExpiresAt', String(payload.exp * 1000));",
+              "      }",
+              "    }",
+              "",
+              "    if (newRefreshToken) {",
+              "      pm.collectionVariables.set('refreshToken', newRefreshToken);",
+              "      const payload = decodePayload(newRefreshToken);",
+              "      if (payload && payload.exp) {",
+              "        pm.collectionVariables.set('refreshTokenExpiresAt', String(payload.exp * 1000));",
+              "      }",
+              "    }",
+              "",
+              "    pm.collectionVariables.set('tokenIssuedAt', String(Date.now()));",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "Summary",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dashboard",
+                "summary"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Category Breakdown",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/category-breakdown",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dashboard",
+                "category-breakdown"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Monthly Trends",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/monthly-trends",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dashboard",
+                "monthly-trends"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Recent Activity",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/recent-activity",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dashboard",
+                "recent-activity"
+              ]
+            }
+          }
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const accessToken = pm.collectionVariables.get('accessToken') || pm.collectionVariables.get('token');",
+              "const refreshToken = pm.collectionVariables.get('refreshToken');",
+              "const expiresAt = Number(pm.collectionVariables.get('accessTokenExpiresAt') || 0);",
+              "const skewMs = Number(pm.collectionVariables.get('autoRefreshSkewMs') || 60000);",
+              "",
+              "if (accessToken) {",
+              "  pm.collectionVariables.set('token', accessToken);",
+              "}",
+              "",
+              "const shouldRefresh = Boolean(refreshToken) && (!accessToken || !expiresAt || Date.now() + skewMs >= expiresAt);",
+              "",
+              "if (shouldRefresh) {",
+              "  pm.sendRequest({",
+              "    url: `${pm.collectionVariables.get('baseUrl')}/api/auth/refresh-token`,",
+              "    method: 'POST',",
+              "    header: {",
+              "      'Content-Type': 'application/json',",
+              "      Accept: 'application/json'",
+              "    },",
+              "    body: {",
+              "      mode: 'raw',",
+              "      raw: JSON.stringify({ refreshToken })",
+              "    }",
+              "  }, function (err, res) {",
+              "    if (err || !res || res.code >= 400) {",
+              "      return;",
+              "    }",
+              "",
+              "    let json;",
+              "    try {",
+              "      json = res.json();",
+              "    } catch (e) {",
+              "      return;",
+              "    }",
+              "",
+              "    const data = json && json.data;",
+              "    if (!data) {",
+              "      return;",
+              "    }",
+              "",
+              "    const newAccessToken = data.accessToken || data.token;",
+              "    const newRefreshToken = data.refreshToken;",
+              "",
+              "    const decodePayload = (token) => {",
+              "      try {",
+              "        return JSON.parse(atob(token.split('.')[1]));",
+              "      } catch (decodeErr) {",
+              "        return null;",
+              "      }",
+              "    };",
+              "",
+              "    if (newAccessToken) {",
+              "      pm.collectionVariables.set('accessToken', newAccessToken);",
+              "      pm.collectionVariables.set('token', newAccessToken);",
+              "      const payload = decodePayload(newAccessToken);",
+              "      if (payload && payload.exp) {",
+              "        pm.collectionVariables.set('accessTokenExpiresAt', String(payload.exp * 1000));",
+              "      }",
+              "    }",
+              "",
+              "    if (newRefreshToken) {",
+              "      pm.collectionVariables.set('refreshToken', newRefreshToken);",
+              "      const payload = decodePayload(newRefreshToken);",
+              "      if (payload && payload.exp) {",
+              "        pm.collectionVariables.set('refreshTokenExpiresAt', String(payload.exp * 1000));",
+              "      }",
+              "    }",
+              "",
+              "    pm.collectionVariables.set('tokenIssuedAt', String(Date.now()));",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "transactionId",
+      "value": ""
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "refreshToken",
+      "value": ""
+    },
+    {
+      "key": "accessTokenExpiresAt",
+      "value": "0"
+    },
+    {
+      "key": "refreshTokenExpiresAt",
+      "value": "0"
+    },
+    {
+      "key": "tokenIssuedAt",
+      "value": "0"
+    },
+    {
+      "key": "autoRefreshSkewMs",
+      "value": "60000"
+    }
+  ]
+}
